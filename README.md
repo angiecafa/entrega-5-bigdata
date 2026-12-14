@@ -11,31 +11,36 @@ En este repositorio reunimos el trabajo final del curso de Herramientas de Big D
 
 A partir de lo que habíamos trabajado en las unidades anteriores (especialmente el prototipo de la Unidad 4, que estaba hecho en Pandas sobre 12 meses), reorganizamos el código en funciones y lo pasamos a **PySpark** para poder procesar **24 meses completos** de información sin problemas de memoria. El flujo cubre desde la descarga de los datos y su almacenamiento en formato Parquet, hasta el procesamiento en Spark y la generación del tablero interactivo en HTML. Además, probamos el mismo notebook en **Databricks Community/Free Edition** para comprobar que funciona también en un entorno en la nube.
 
-## 2. Organización de las carpetas
+- **Video de sustentación (máx. 12 min):** [Ver video en OneDrive (Universidad de La Sabana)](https://unisabanaedu-my.sharepoint.com/:v:/g/personal/angiecafa_unisabana_edu_co/IQDqpvycx6OqSKnfZ-WZNw-MAQATED8eAl6e9YMvbsDvJd4?e=FBwK8R)
+
+## 2. Organización del repositorio
 ```text
-Entrega 5/
+entrega-5-bigdata/
+├── README.md                                                     # Documentación principal del proyecto
+├── .gitignore                                                    # Exclusiones de archivos temporales y pesados
 ├── Actividad 1_Auditoria y Optimizacion/
-│   └── U5_Proyecto_Final_EndToEnd_Linea123.ipynb        # Notebook optimizado (Google Colab)
+│   └── U5_Proyecto_Final_EndToEnd_Linea123.ipynb                 # Notebook optimizado (Google Colab)
 └── Actividad 2_Proyecto Final/
     ├── Parte A_Sistema_EndToEnd/
-    │   ├── Dashboard_Linea123_24M.html                  # Tablero interactivo (24 meses)
-    │   ├── kpis_u5_24m.csv                              # Indicadores principales (24 meses)
-    │   ├── benchmark_u5_24m.csv                         # Comparación Pandas vs. PySpark
-    │   └── escalabilidad_u5_24m.csv                     # Pruebas de tiempo de 6 a 24 meses
+    │   ├── Dashboard_Linea123_24M.html                           # Tablero interactivo (24 meses)
+    │   ├── kpis_u5_24m.csv                                       # Indicadores principales (24 meses)
+    │   ├── benchmark_u5_24m.csv                                  # Comparación Pandas vs. PySpark
+    │   ├── escalabilidad_u5_24m.csv                              # Pruebas de tiempo de 6 a 24 meses
+    │   └── Evidencia Colab/
+    │       └── Evidencia Colab.png                               # Captura de ejecución en Google Colab
     ├── Parte B_Validacion_Databricks/
-    │   ├── U5_Proyecto_Final_EndToEnd_Linea123.ipynb    # Notebook ejecutado en Databricks
-    │   ├── U5_Proyecto_Final_EndToEnd_Linea123.dbc      # Archivo exportado de Databricks
+    │   ├── U5_Proyecto_Final_EndToEnd_Linea123.ipynb             # Notebook ejecutado en Databricks
+    │   ├── U5_Proyecto_Final_EndToEnd_Linea123.dbc               # Archivo exportado de Databricks
     │   └── Evidencia Databricks/
-    │       └── evidencia_databricks.png                 # Captura de la ejecución en Databricks
+    │       └── evidencia_databricks.png                          # Captura de ejecución en Databricks
     ├── Parte C_Documentacion/
-    │   ├── README.md                                    # Este archivo
-    │   ├── Reporte_Final_U5_Linea123.html               # Reporte final (versión fuente)
-    │   └── Reporte_Final_U5_Linea123.pdf                # Reporte final en PDF
+    │   ├── Reporte_Final_U5_Linea123.html                        # Reporte final (versión fuente)
+    │   └── Reporte Final Unidad 5 - Línea 123 Bogotá.pdf         # Reporte final en PDF
     └── Parte D_Sustentacion_Video/
         ├── Presentación/
-        │   ├── Presentacion_Ejecutiva_U5_Linea123.pptx  # Diapositivas de la sustentación
-        │   └── Guion_Sustentacion_4_4_4_U5.md           # Guion de apoyo (4-4-4 minutos)
-        └── Video/                                       # Video de la sustentación (máx. 12 min)
+        │   └── Presentacion_Visual_Resultados_U5_Linea123.pptx   # Diapositivas de la sustentación
+        └── Video/
+            └── video_link.md                                     # Enlace al video de sustentación (máx. 12 min)
 ```
 
 ## 3. Cómo ejecutar el proyecto
@@ -53,7 +58,7 @@ Entrega 5/
 3. El código detecta automáticamente que está corriendo en Databricks, guarda los archivos Parquet en un volumen de Unity Catalog (`/Volumes/workspace/default/linea123_u5/parquet_24m`), limpia las fechas con formatos distintos y muestra el resumen de validación al final.
 
 ## 4. Optimizaciones aplicadas en PySpark
-Al revisar el notebook de la Unidad 4 notamos que tenía muchas celdas sueltas en Pandas y casi ningún manejo de errores. Para mejorar el código y aprovechar Spark aplicamos estos cambios:
+Al revisar el notebook de la Unidad 4 notamos que tenía 180 celdas de código sueltas en Pandas y casi ningún manejo de errores. Para mejorar el código y aprovechar Spark aplicamos estos cambios:
 
 - **Código en funciones y manejo de errores (`try-except`):** separamos cada paso (descarga, lectura, limpieza, indicadores, pruebas de tiempo y dashboard) en funciones con bloques `try-except` y mensajes de control (`logging`) para ubicar fácilmente cualquier fallo.
 - **Broadcast Joins (`F.broadcast()`):** las tres tablas pequeñas que usamos para estandarizar nombres (localidades con 22 filas, tipos de incidente con 9 reglas y prioridades con 9 equivalencias) pesan menos de 1 MB. Al marcarlas con `F.broadcast()`, Spark las copia en memoria para hacer los cruces mucho más rápido sin mover innecesariamente los datos grandes.
@@ -97,7 +102,7 @@ Al pasar de 6 a 24 meses (4,4 veces más datos), el tiempo solo subió 1,83 vece
 ## 6. Evidencias de ejecución
 
 ### Google Colab (Apache Spark 4.0.5)
-![Ejecución exitosa en Google Colab](../Parte%20A_Sistema_EndToEnd/Evidencia%20Colab/Evidencia%20Colab.png)
+![Ejecución exitosa en Google Colab](Actividad%202_Proyecto%20Final/Parte%20A_Sistema_EndToEnd/Evidencia%20Colab/Evidencia%20Colab.png)
 
 ### Databricks Free Edition (Apache Spark 4.2.0)
-![Ejecución exitosa en Databricks](../Parte%20B_Validacion_Databricks/Evidencia%20Databricks/evidencia_databricks.png)
+![Ejecución exitosa en Databricks](Actividad%202_Proyecto%20Final/Parte%20B_Validacion_Databricks/Evidencia%20Databricks/evidencia_databricks.png)

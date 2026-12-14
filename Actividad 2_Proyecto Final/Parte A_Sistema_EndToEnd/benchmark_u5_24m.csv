@@ -1,0 +1,4 @@
+Motor,Tiempo_seg,Delta_RAM_MB,Incidentes_procesados,Throughput_inc_seg
+"Pandas (no distribuido, CSV)",2.126,15.5,170364,80133.0
+"PySpark Baseline (CSV, sin broadcast/persist)",13.754,0.0,223982,16284.8
+PySpark Optimizado (Parquet + Broadcast + 6 part + Persist),17.774,0.0,195681,11009.4
